@@ -51,7 +51,11 @@ void main() {
                               'module': 'cdcgpsf',
                               'language': code,
                               'page': null,
-                              'translations': labels,
+                              'translations': {
+                                ...labels,
+                                'dashboard.working_group':
+                                    'Dashboard working group label',
+                              },
                             },
                           },
                         }),
@@ -134,8 +138,8 @@ void main() {
       );
       expect(
         find.descendant(
-          of: nav,
-          matching: find.text(labels['dashboard.working_group']!),
+          of: find.byKey(const ValueKey('bottom-nav-0')),
+          matching: find.text(code == 'km' ? 'ក្រុមការងារ' : 'Working Group'),
         ),
         findsOneWidget,
       );

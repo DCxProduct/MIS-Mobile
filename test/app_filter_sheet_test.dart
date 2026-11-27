@@ -5,6 +5,47 @@ import 'package:gpsf_app/core/widgets/filters/app_filter_sheet.dart';
 import 'package:gpsf_app/translations/app_language.dart';
 
 void main() {
+  testWidgets('long Khmer filter labels can use the full phone width', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final settings = AppSettingsController()..setLanguage(AppLanguage.khmer);
+    addTearDown(settings.dispose);
+    await tester.pumpWidget(
+      AppSettings(
+        controller: settings,
+        child: MaterialApp(
+          home: AppFilterSheet(
+            initial: FilterSelection(),
+            sections: const [
+              FilterSection(
+                id: 'agency',
+                title: 'ស្ថាប័នទទួលបន្ទុក',
+                columns: 5,
+                options: [
+                  FilterOption(
+                    value: 'long',
+                    label: 'ក្រសួងរៀបចំដែនដី នគរូបនីយកម្ម និងសំណង់',
+                  ),
+                  FilterOption(value: 'a', label: 'A'),
+                  FilterOption(value: 'b', label: 'B'),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    Rect tile(String value) =>
+        tester.getRect(find.byKey(ValueKey('filter-agency-$value')));
+    expect(tile('long').width, greaterThan(tile('a').width * 2));
+    expect(tile('a').top, tile('b').top);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('dashboard years show only their API reporting periods', (
     tester,
   ) async {

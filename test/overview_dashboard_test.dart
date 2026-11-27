@@ -202,6 +202,13 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('391/391'), findsOneWidget);
         await selectScope(1);
+        if (role != AppModuleType.cdcSecretariat) {
+          final scopeTab = find.byKey(const ValueKey('dashboard-scope-1'));
+          expect(
+            tester.getBottomRight(find.byType(DashboardFilterButton)).dy,
+            lessThan(tester.getTopLeft(scopeTab).dy),
+          );
+        }
         if (role == AppModuleType.cdcSecretariat) {
           expect(find.byKey(const ValueKey('dashboard-scope-2')), findsNothing);
         }

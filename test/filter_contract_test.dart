@@ -299,7 +299,7 @@ void main() {
         'categoryId',
         'local.dateOfDecision',
       ]);
-      expect(sections.map((section) => section.columns), [2, 3, 1, 5, 2, 2]);
+      expect(sections.map((section) => section.columns), [2, 3, 1, 1, 2, 2]);
       expect(sections[0].options.map((item) => item.value), ['3']);
       expect(sections[1].options.map((item) => item.value), [
         'NOT_ADDRESSED',

@@ -235,8 +235,7 @@ class DashboardPageState extends State<DashboardPage> {
     final showTitle =
         moduleType != AppModuleType.cdcSecretariat ||
         _scope == DashboardScope.overview;
-    final filterInTitle =
-        showTitle && !widget.showScopeSelector && widget.showFilterButton;
+    final filterInTitle = showTitle && widget.showFilterButton;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -267,7 +266,7 @@ class DashboardPageState extends State<DashboardPage> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 14),
+                      if (!widget.showScopeSelector) const SizedBox(height: 14),
                     ] else if (showTitle)
                       _ScopeTitle(selectedIndex: _selectedScopeTab),
                     if (widget.showScopeSelector ||
@@ -289,7 +288,7 @@ class DashboardPageState extends State<DashboardPage> {
                             )
                           else
                             const Spacer(),
-                          if (widget.showFilterButton)
+                          if (widget.showFilterButton && !filterInTitle)
                             DashboardFilterButton(
                               onTap: openFilters,
                               activeCount: activeFilterCount,

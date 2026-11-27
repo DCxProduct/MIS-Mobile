@@ -180,7 +180,6 @@ class _AppFilterSheetState extends State<AppFilterSheet> {
     final limit = section.collapsedItemCount ?? items.length;
     final expanded = _expanded.contains(section.id);
     final visible = (expanded ? items : items.take(limit)).toList();
-    final columns = section.columns;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -200,8 +199,10 @@ class _AppFilterSheetState extends State<AppFilterSheet> {
             return Wrap(
               children: [
                 for (final item in visible)
-                  SizedBox(
-                    width: constraints.maxWidth / columns,
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minWidth: constraints.maxWidth / section.columns,
+                    ),
                     child: _option(section, item),
                   ),
               ],
@@ -268,6 +269,7 @@ class _AppFilterSheetState extends State<AppFilterSheet> {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 7),
               child: Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   Container(
                     width: widget.compact ? 15 : 16,
@@ -290,13 +292,9 @@ class _AppFilterSheetState extends State<AppFilterSheet> {
                         : null,
                   ),
                   SizedBox(width: widget.compact ? 8 : 10),
-                  Expanded(
+                  Flexible(
                     child: Text(
                       l10n.number(label),
-                      maxLines: section.id == 'local.pswgs' ? 1 : null,
-                      overflow: section.id == 'local.pswgs'
-                          ? TextOverflow.ellipsis
-                          : null,
                       style: TextStyle(
                         color: !item.enabled
                             ? Theme.of(context).disabledColor

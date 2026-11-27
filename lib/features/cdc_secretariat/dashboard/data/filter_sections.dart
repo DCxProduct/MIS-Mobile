@@ -42,14 +42,14 @@ List<FilterSection> cdcFilterSections(
           _ => null,
         },
         columns: switch (group.key) {
-          'workingGroup' => 1,
+          'workingGroup' || 'primaryAgency' => 1,
           'plenary' ||
           'dateOfDecision' ||
           'categories' ||
           'measureCategory' => 2,
           'year' => 4,
           'progressReport' => group.value.length == 2 ? 3 : 4,
-          'primaryAgency' || 'allPswgs' => 5,
+          'allPswgs' => 5,
           'plenaryEscalation' => compact ? 4 : 2,
           _ => 3,
         },

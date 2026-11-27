@@ -332,29 +332,6 @@ class _MeetingSummaryPrintPreviewState
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.pinch_outlined,
-                    size: 15,
-                    color: AppColors.secondaryText(context),
-                  ),
-                  const SizedBox(width: 6),
-                  Flexible(
-                    child: Text(
-                      l10n.text('meetingSummaryPreviewZoom'),
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: AppColors.secondaryText(context),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
           ],
         ),
       ),

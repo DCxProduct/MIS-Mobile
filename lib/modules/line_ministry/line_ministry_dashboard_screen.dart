@@ -1139,7 +1139,7 @@ class _LineMinistryFilterSheetState extends State<_LineMinistryFilterSheet> {
                         items: _showAllAgencies
                             ? _agencyItems
                             : _agencyItems.take(10).toList(),
-                        columns: 5,
+                        columns: 1,
                         selectedItems: _agencies,
                         onChanged: (value) => _toggle(_agencies, value),
                       ),
@@ -1356,8 +1356,8 @@ class _FilterGrid extends StatelessWidget {
           runSpacing: verticalGap,
           children: [
             for (final item in items)
-              SizedBox(
-                width: itemWidth,
+              ConstrainedBox(
+                constraints: BoxConstraints(minWidth: itemWidth),
                 child: _CheckTile(
                   label: item,
                   selected: selectedItems.contains(item),
@@ -1393,11 +1393,9 @@ class _CheckTile extends StatelessWidget {
         children: [
           _CheckTileBox(selected: selected),
           const SizedBox(width: 8),
-          Expanded(
+          Flexible(
             child: Text(
               _localizeLabel(context, label),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
               style: const TextStyle(
                 color: AppColors.filterLabel,
                 fontSize: 11,

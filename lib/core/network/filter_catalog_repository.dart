@@ -77,7 +77,6 @@ class FilterCatalogRepository {
       FilterSection(
         id: 'local.primaryAgency',
         title: 'primaryAgency',
-        columns: 5,
         collapsedItemCount: 10,
         options: breakdown('byPrimaryAgency', 'agencyName'),
       ),
@@ -171,7 +170,6 @@ class FilterCatalogRepository {
         'primaryAgency',
         data['governmentAgencies'],
         valueKey: 'name',
-        columns: 5,
         collapsed: 10,
       ),
       _strings(
@@ -217,7 +215,6 @@ class FilterCatalogRepository {
           'local.primaryAgency',
           'ministry',
           rows.map((item) => item.governmentAgency),
-          columns: 3,
           collapsed: 9,
         ),
       _strings(
@@ -259,7 +256,6 @@ class FilterCatalogRepository {
         'local.primaryAgency',
         'primaryAgency',
         records.expand((item) => item.agencyNames),
-        columns: 5,
         collapsed: 10,
       ),
       _strings(
@@ -320,7 +316,6 @@ class FilterCatalogRepository {
         'ministryIds',
         'primaryAgency',
         ministries['items'],
-        columns: 3,
         collapsed: 9,
       ),
     ];
@@ -342,7 +337,6 @@ class FilterCatalogRepository {
       FilterSection(
         id: 'primaryAgencyIds',
         title: 'primaryAgency',
-        columns: 5,
         collapsedItemCount: 10,
         options: sections
             .firstWhere((section) => section.id == 'primaryAgencyIds')
@@ -393,7 +387,6 @@ class FilterCatalogRepository {
           'primaryAgencyIds',
           includeMinistries ? 'ministry' : 'primaryAgency',
           data['governmentAgencies'],
-          columns: 3,
           collapsed: 9,
         ),
       _section('years', 'year', data['years'], columns: 4),
@@ -477,7 +470,6 @@ class FilterCatalogRepository {
         id: 'stakeholderId',
         title: 'primaryAgency',
         options: relatedOptions('stakeholderId', 'stakeholder'),
-        columns: 5,
         singleSelection: true,
         collapsedItemCount: 10,
       ),

@@ -191,7 +191,6 @@ class _CalendarMonthFilterSheetState extends State<_CalendarMonthFilterSheet> {
               FilterSection(
                 id: 'local.primaryAgency',
                 title: l10n.text('ministry'),
-                columns: 3,
                 collapsedItemCount: 9,
                 options: [
                   for (final ministry in ministries)

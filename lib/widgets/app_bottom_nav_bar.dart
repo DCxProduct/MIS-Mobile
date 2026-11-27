@@ -35,12 +35,7 @@ class AppBottomNavBar extends StatelessWidget {
       (
         destination: 0,
         icon: Icons.grid_view_rounded,
-        label: isCdcGpsf
-            ? l10n.api(
-                'dashboard.working_group',
-                fallback: l10n.text('workingGroup'),
-              )
-            : l10n.text('dashboard'),
+        label: l10n.text(isCdcGpsf ? 'workingGroupMenu' : 'dashboard'),
       ),
       if (isCdcGpsf)
         (
