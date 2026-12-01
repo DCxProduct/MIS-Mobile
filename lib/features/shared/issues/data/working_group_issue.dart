@@ -37,6 +37,13 @@ class WorkingGroupIssue {
     this.khmerTexts = const {},
   });
   final Map<String, String> khmerTexts;
+  String displayAgencyByOrder(int order, AppLanguage language) =>
+      apiLocalizedText(
+        agencyNamesByOrder[order] ?? '',
+        khmerTexts['agency$order'],
+        language,
+      );
+
   String localizedText(String field, AppLanguage language) {
     final english = switch (field) {
       'title' => title,
@@ -212,6 +219,9 @@ class WorkingGroupIssue {
     return WorkingGroupIssue(
       id: id,
       khmerTexts: Map.unmodifiable({
+        for (var i = 0; i < agencies.length; i++)
+          'agency${order(agencies[i]) == 999999 ? i + 1 : order(agencies[i])}':
+              string(object(agencies[i]['stakeholder'])['khName']),
         for (final field in ['title', 'description', 'recommendation'])
           field: string(json['${field}Kh']),
         'category': json['category'] is String

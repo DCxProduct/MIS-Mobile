@@ -83,6 +83,7 @@ class _CdcPlenaryScreenState extends State<CdcPlenaryScreen> {
                 14,
               ),
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [

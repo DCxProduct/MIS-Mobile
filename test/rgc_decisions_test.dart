@@ -17,6 +17,28 @@ import 'package:gpsf_app/features/shared/meetings/data/rgc_decisions_repository.
 import 'package:gpsf_app/translations/app_language.dart';
 
 void main() {
+  test('RGC text falls back field by field when one language is empty', () {
+    final detail = RgcDecisionDetail.fromJson({
+      'decisionKh': '<p>សេចក្ដីសម្រេច</p>',
+      'verificationSource': 'Signed minutes',
+      'verificationSourceKh': '<p><br></p>',
+      'focalPerson': 'Contact',
+      'focalPersonKh': ' ',
+      'categoryInfo': {'name': 'Strategy', 'khName': 'យុទ្ធសាស្ត្រ'},
+      'issues': [],
+    });
+    final decision = detail.decision;
+    expect(decision.decisionFor(AppLanguage.english), '<p>សេចក្ដីសម្រេច</p>');
+    expect(decision.contentFor(AppLanguage.english), 'សេចក្ដីសម្រេច');
+    expect(decision.focalPersonFor(AppLanguage.khmer), 'Contact');
+    expect(decision.verificationSourceFor(AppLanguage.khmer), 'Signed minutes');
+    expect(decision.categoryFor(AppLanguage.khmer), 'យុទ្ធសាស្ត្រ');
+    expect(
+      detail.issues.single.richTextFor('rgcDecision', AppLanguage.english),
+      '<p>សេចក្ដីសម្រេច</p>',
+    );
+  });
+
   test(
     'ministry plenary scope and login header persist across pages without affecting other lists',
     () async {

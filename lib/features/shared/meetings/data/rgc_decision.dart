@@ -1,4 +1,6 @@
 import '../../../../core/text/document_metadata.dart';
+import '../../../../core/text/api_localized_names.dart';
+import '../../../../translations/app_language.dart';
 import '../../issues/data/issue_progress_report.dart';
 import '../../../../core/text/html_text.dart';
 import '../../../../core/widgets/filters/filter_models.dart';
@@ -27,8 +29,18 @@ class RgcDecision {
       meetingDate = _date(json['meetingDate']),
       category = json['category'] is String
           ? _string(json['category'])
-          : _string(_object(json['categoryInfo'])['name']),
+          : _string(
+              _object(json['categoryInfo'])['name'] ??
+                  _object(json['category'])['name'],
+            ),
       focalPerson = _string(json['focalPerson']),
+      _focalPersonKh = _string(json['focalPersonKh']),
+      _categoryKh = _string(
+        _object(json['categoryInfo'])['khName'] ??
+            _object(json['category'])['khName'],
+      ),
+      _decisionKh = _string(json['decisionKh']),
+      _verificationSourceKh = _string(json['verificationSourceKh']),
       content = htmlToPlainText(_string(json['decision'])),
       decisionHtml = _string(json['decision']),
       indicatorName = _string(
@@ -61,6 +73,17 @@ class RgcDecision {
       verificationSource,
       verificationLink;
   final DateTime? meetingDate, plenaryMeetingDate;
+  final String _decisionKh, _categoryKh, _focalPersonKh, _verificationSourceKh;
+  String decisionFor(AppLanguage language) =>
+      apiLocalizedText(decisionHtml, _decisionKh, language);
+  String contentFor(AppLanguage language) =>
+      htmlToPlainText(decisionFor(language));
+  String categoryFor(AppLanguage language) =>
+      apiLocalizedText(category, _categoryKh, language);
+  String focalPersonFor(AppLanguage language) =>
+      apiLocalizedText(focalPerson, _focalPersonKh, language);
+  String verificationSourceFor(AppLanguage language) =>
+      apiLocalizedText(verificationSource, _verificationSourceKh, language);
   Map<String, Iterable<String>> get filterValues => {
     'local.workingGroup': workingGroups,
     'local.dateOfDecision': [FilterSelection.dateValue(decisionDate)],
@@ -130,6 +153,10 @@ class RgcDecisionGroup {
       .firstWhere((date) => date != null, orElse: () => null);
   String get category => _distinct((decision) => decision.category);
   String get focalPerson => _distinct((decision) => decision.focalPerson);
+  String categoryFor(AppLanguage language) =>
+      _distinct((decision) => decision.categoryFor(language));
+  String focalPersonFor(AppLanguage language) =>
+      _distinct((decision) => decision.focalPersonFor(language));
   // A ministry/plenary group has the plenary's workflow status. Individual
   // decision and linked issue statuses remain on their respective records.
   String get status => decisions
@@ -276,9 +303,14 @@ class RgcDecisionDetail {
     Map<String, dynamic> json,
   ) sync* {
     final value = json['issues'];
+    final hasDecision = [
+      'rgcDecision',
+      'decision',
+      'rgcDecisionKh',
+      'decisionKh',
+    ].any((key) => json[key] is String);
     if (value is List) {
-      if (value.isEmpty &&
-          (json['rgcDecision'] is String || json['decision'] is String)) {
+      if (value.isEmpty && hasDecision) {
         yield RgcDecisionIssue.fromJson(json);
       }
       for (final item in value) {
@@ -286,7 +318,7 @@ class RgcDecisionDetail {
           yield RgcDecisionIssue.fromJson(item, decision: json);
         }
       }
-    } else if (json['rgcDecision'] is String || json['decision'] is String) {
+    } else if (hasDecision) {
       yield RgcDecisionIssue.fromJson(json);
     }
   }
@@ -365,8 +397,33 @@ class RgcDecisionIssue {
        request = _plainText(json['request'] ?? _report(decision)['requests']),
        nextStep = _plainText(json['nextStep']),
        richText = _richText(json, decision),
+       _decisionKh = _string(
+         json['rgcDecisionKh'] ??
+             json['decisionKh'] ??
+             (json['rgcDecision'] == null && json['decision'] == null
+                 ? _object(decision)['decisionKh']
+                 : null),
+       ),
+       _verificationSourceKh = _string(
+         json['sourceOfVerificationKh'] ??
+             json['verificationSourceKh'] ??
+             (json['sourceOfVerification'] == null
+                 ? _report(decision)['sourceOfVerificationKh'] ??
+                       (_report(decision)['sourceOfVerification'] == null
+                           ? _object(decision)['verificationSourceKh']
+                           : null)
+                 : null),
+       ),
+       _categoryKh = _string(
+         _object(json['category'])['khName'] ??
+             _object(json['categoryInfo'])['khName'] ??
+             (json['category'] == null
+                 ? _object(decision?['categoryInfo'])['khName']
+                 : null),
+       ),
        sourceOfVerification = _plainText(
          json['sourceOfVerification'] ??
+             json['verificationSource'] ??
              _report(decision)['sourceOfVerification'] ??
              decision?['verificationSource'],
        ),
@@ -386,6 +443,18 @@ class RgcDecisionIssue {
   final String recommendations, rgcDecision, indicators, progressSolution;
   final String implementationChallenges, request, nextStep;
   final String sourceOfVerification, verificationLink;
+  final String _decisionKh, _verificationSourceKh, _categoryKh;
+  String categoryFor(AppLanguage language) =>
+      apiLocalizedText(category, _categoryKh, language);
+  String richTextFor(
+    String field,
+    AppLanguage language, {
+    String fallback = '',
+  }) => apiLocalizedText(richText[field] ?? fallback, switch (field) {
+    'rgcDecision' => _decisionKh,
+    'sourceOfVerification' => _verificationSourceKh,
+    _ => null,
+  }, language);
   final Map<String, String> richText;
   final Map<int, String> governmentAgencies;
   final int meetingRequestId;
@@ -489,6 +558,7 @@ class RgcDecisionIssue {
     'nextStep': _string(json['nextStep']),
     'sourceOfVerification': _string(
       json['sourceOfVerification'] ??
+          json['verificationSource'] ??
           _report(decision)['sourceOfVerification'] ??
           decision?['verificationSource'],
     ),

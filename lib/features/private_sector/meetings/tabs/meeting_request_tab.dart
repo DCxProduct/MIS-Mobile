@@ -33,10 +33,9 @@ class _MeetingRequestCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    final title = request.title;
-    final groupName = request.displayGroup(
-      AppLocalizations.of(context).language,
-    );
+    final language = AppLocalizations.of(context).language;
+    final title = request.displayTitle(language);
+    final groupName = request.displayGroup(language);
     final group = groupName.isEmpty
         ? '—'
         : AppLocalizations.of(context).workingGroup(groupName);

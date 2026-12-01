@@ -5,7 +5,6 @@ const Map<String, String> kmTranslations = {
   'printMeetingSummary': 'បោះពុម្ពសេចក្តីសង្ខេបកិច្ចប្រជុំ',
   'meetingSummaryPrintError': 'មិនអាចបើកការបោះពុម្ពបានទេ។ សូមព្យាយាមម្ដងទៀត។',
   'gpsfOverview': 'ផ្ទាំងគ្រប់គ្រងរួម',
-  'gpsfOverviewCdc': 'ផ្ទាំងគ្រប់គ្រង',
   'monthJan': 'មករា',
   'monthFeb': 'កុម្ភៈ',
   'monthMar': 'មីនា',

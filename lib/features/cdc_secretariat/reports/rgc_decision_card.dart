@@ -15,6 +15,7 @@ class CdcGpsfRgcDecisionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final content = decision.contentFor(l10n.language);
     final statusColor = StatusColors.workflow(
       context,
       decision.statusCode.isEmpty ? decision.status : decision.statusCode,
@@ -85,7 +86,7 @@ class CdcGpsfRgcDecisionCard extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            decision.content.isEmpty ? '—' : decision.content,
+            content.isEmpty ? '—' : content,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontSize: 13, height: 1.5),
@@ -94,8 +95,14 @@ class CdcGpsfRgcDecisionCard extends StatelessWidget {
             l10n.text('meetingDate'),
             issueDate(context, decision.meetingDate),
           ),
-          row(l10n.text('categories'), l10n.category(decision.category)),
-          row(l10n.text('focalPersonHE'), decision.focalPerson),
+          row(
+            l10n.text('categories'),
+            l10n.category(decision.categoryFor(l10n.language)),
+          ),
+          row(
+            l10n.text('focalPersonHE'),
+            decision.focalPersonFor(l10n.language),
+          ),
           const SizedBox(height: 14),
           SizedBox(
             width: double.infinity,

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/app_colors.dart';
 import '../../core/text/html_text.dart';
+import '../../core/text/api_localized_names.dart';
 import '../../core/widgets/pdf_attachment_preview.dart';
 import '../../features/shared/meetings/data/progress_report.dart';
 import '../../features/shared/meetings/data/progress_reports_repository.dart';
@@ -635,6 +636,25 @@ class _ReportIssueCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final status = _named(item['status']);
+    final l10n = AppLocalizations.of(context);
+    final isDecision = type == ProgressReportItemType.rgcDecision;
+    final category = _named(item['category']);
+    final categoryInfo = item['categoryInfo'];
+    final displayCategory = isDecision && categoryInfo is Map
+        ? apiLocalizedText(
+            category.isEmpty ? _named(categoryInfo) : category,
+            categoryInfo['khName'] as String?,
+            l10n.language,
+          )
+        : category;
+    final title = '${item['title'] ?? item['decision'] ?? ''}';
+    final displayTitle = isDecision
+        ? apiLocalizedText(
+            title,
+            (item['titleKh'] ?? item['decisionKh']) as String?,
+            l10n.language,
+          )
+        : title;
 
     return InkWell(
       key: ValueKey('report-${type.name}-${item['id']}'),
@@ -661,11 +681,7 @@ class _ReportIssueCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    _value(
-                      htmlToPlainText(
-                        '${item['title'] ?? item['decision'] ?? ''}',
-                      ),
-                    ),
+                    _value(htmlToPlainText(displayTitle)),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -694,9 +710,7 @@ class _ReportIssueCard extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              _value(
-                AppLocalizations.of(context).category(_named(item['category'])),
-              ),
+              _value(l10n.category(displayCategory)),
               style: TextStyle(
                 color: Color(0xFF7C3AED),
                 fontSize: 12,

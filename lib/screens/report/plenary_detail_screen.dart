@@ -94,6 +94,7 @@ class _PlenaryDetailScreenState extends State<PlenaryDetailScreen> {
     Plenary? plenary,
     List<RgcDecision> decisions,
   ) {
+    final l10n = AppLocalizations.of(context);
     final documentReference = plenary == null
         ? widget.documentReference
         : plenary.documentReference;
@@ -262,10 +263,12 @@ class _PlenaryDetailScreenState extends State<PlenaryDetailScreen> {
                       decision.meetingDate?.toLocal(),
                     ),
                     category: _display(
-                      AppLocalizations.of(context).category(decision.category),
+                      l10n.category(decision.categoryFor(l10n.language)),
                     ),
-                    focalPerson: _display(decision.focalPerson),
-                    description: _display(decision.content),
+                    focalPerson: _display(
+                      decision.focalPersonFor(l10n.language),
+                    ),
+                    description: _display(decision.contentFor(l10n.language)),
                     status: AppLocalizations.of(context).status(
                       decision.status.isEmpty
                           ? decision.statusCode
@@ -461,6 +464,7 @@ class _RgcDecisionBottomSheet extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final background = isDark ? AppColors.darkCard : Colors.white;
 
+    final l10n = AppLocalizations.of(context);
     return DraggableScrollableSheet(
       initialChildSize: 0.82,
       minChildSize: 0.5,
@@ -548,9 +552,9 @@ class _RgcDecisionBottomSheet extends StatelessWidget {
                               context,
                             ).text('categories'),
                             value: _display(
-                              AppLocalizations.of(
-                                context,
-                              ).category(decision.category),
+                              l10n.category(
+                                decision.categoryFor(l10n.language),
+                              ),
                             ),
                           ),
                         ),
@@ -560,7 +564,9 @@ class _RgcDecisionBottomSheet extends StatelessWidget {
                             label: AppLocalizations.of(
                               context,
                             ).text('focalPersonHE'),
-                            value: _display(decision.focalPerson),
+                            value: _display(
+                              decision.focalPersonFor(l10n.language),
+                            ),
                           ),
                         ),
                       ],
@@ -602,7 +608,7 @@ class _RgcDecisionBottomSheet extends StatelessWidget {
                     _DecisionSection(
                       label: AppLocalizations.of(context).text('rgcDecision'),
                       child: EditorContent(
-                        _display(decision.decisionHtml),
+                        _display(decision.decisionFor(l10n.language)),
                         style: const TextStyle(fontSize: 12, height: 1.5),
                       ),
                     ),
@@ -618,7 +624,7 @@ class _RgcDecisionBottomSheet extends StatelessWidget {
                         context,
                       ).text('sourceOfVerification'),
                       child: EditorContent(
-                        _display(decision.verificationSource),
+                        _display(decision.verificationSourceFor(l10n.language)),
                         style: const TextStyle(fontSize: 12, height: 1.5),
                       ),
                     ),

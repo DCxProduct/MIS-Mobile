@@ -138,7 +138,14 @@ void main() {
           ),
           findsOneWidget,
         );
-        expect(find.text('Chea Serey'), findsOneWidget);
+        expect(
+          find.text(
+            suppliedDecision[language == AppLanguage.khmer
+                ? 'focalPersonKh'
+                : 'focalPerson'],
+          ),
+          findsOneWidget,
+        );
         expect(find.text('API indicator name'), findsOneWidget);
         expect(find.text(l10n.text('linkedIssues')), findsOneWidget);
         expect(find.text(l10n.text('indicators')), findsNWidgets(2));

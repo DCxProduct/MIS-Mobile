@@ -415,7 +415,14 @@ class FilterCatalogRepository {
         final name = (relation['name'] as String).trim();
         if (name.isEmpty) continue;
         final id = '${row[idKey]}';
-        options.putIfAbsent(id, () => FilterOption(value: id, label: name));
+        options.putIfAbsent(
+          id,
+          () => FilterOption(
+            value: id,
+            label: name,
+            khmerLabel: relation['khName'] as String?,
+          ),
+        );
       }
       return options.values.toList();
     }

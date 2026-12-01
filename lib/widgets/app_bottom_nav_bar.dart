@@ -30,7 +30,7 @@ class AppBottomNavBar extends StatelessWidget {
         (
           destination: 5,
           icon: Icons.dashboard_outlined,
-          label: l10n.text('gpsfOverviewCdc'),
+          label: l10n.text('dashboard'),
         ),
       (
         destination: 0,

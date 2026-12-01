@@ -127,7 +127,13 @@ void main() {
         if (role == AppModuleType.cdcSecretariat) {
           expect(find.byKey(const ValueKey('dashboard-scope-2')), findsNothing);
           expect(find.byKey(const ValueKey('dashboard-scope-1')), findsNothing);
-          expect(find.byKey(const ValueKey('bottom-nav-5')), findsOneWidget);
+          expect(
+            find.descendant(
+              of: find.byKey(const ValueKey('bottom-nav-5')),
+              matching: find.text('Dashboard'),
+            ),
+            findsOneWidget,
+          );
           expect(
             tester.getTopLeft(find.byKey(const ValueKey('bottom-nav-5'))).dx,
             lessThan(
@@ -136,7 +142,10 @@ void main() {
           );
         }
         expect(calls.last.path, '/api/v1/dashboards/overview/live');
-        expect(find.text('G-PSF Overview'), findsNWidgets(2));
+        expect(
+          find.text('G-PSF Overview'),
+          findsNWidgets(role == AppModuleType.cdcSecretariat ? 1 : 2),
+        );
         expect(find.text('391/424'), findsOneWidget);
         expect(find.text('33/424'), findsOneWidget);
         expect(find.text('0/424'), findsOneWidget);
@@ -177,6 +186,15 @@ void main() {
         );
         settings.setLanguage(AppLanguage.khmer);
         await tester.pumpAndSettle();
+        if (role == AppModuleType.cdcSecretariat) {
+          expect(
+            find.descendant(
+              of: find.byKey(const ValueKey('bottom-nav-5')),
+              matching: find.text('ផ្ទាំងគ្រប់គ្រង'),
+            ),
+            findsOneWidget,
+          );
+        }
         expect(
           find.text('ផ្ទាំងគ្រប់គ្រងរួម'),
           findsNWidgets(role == AppModuleType.cdcSecretariat ? 1 : 2),

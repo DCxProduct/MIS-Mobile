@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,6 +7,8 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:gpsf_app/core/app_settings.dart';
 import 'package:gpsf_app/core/config/module_config.dart';
+import 'package:gpsf_app/core/widgets/editor_content.dart';
+import 'package:gpsf_app/core/text/html_text.dart';
 import 'package:gpsf_app/core/network/api_client.dart';
 import 'package:gpsf_app/features/auth/data/auth_repository.dart';
 import 'package:gpsf_app/features/cdc_secretariat/issues/issues_screen.dart';
@@ -107,6 +110,55 @@ void main() {
     );
     await tester.pumpAndSettle();
   }
+
+  testWidgets('RGC cards and details switch between the authored languages', (
+    tester,
+  ) async {
+    final fixture = jsonDecode(
+      File('test/fixtures/cdc_rgc_decisions.json').readAsStringSync(),
+    );
+    final row = Map<String, dynamic>.from(fixture['data']['items'][0] as Map);
+    row['focalPersonKh'] = 'ស៊ុន ចាន់ថុល';
+    await mount(tester, const Scaffold(body: CdcSectionReportsScreenView()), (
+      request,
+    ) async {
+      final data = switch (request.url.path) {
+        '/api/v1/rgc-decisions' => {
+          'items': [row],
+          'meta': {'totalPages': 1},
+        },
+        '/api/v1/rgc-decisions/179' => row,
+        _ => throw StateError('Unexpected request'),
+      };
+      return http.Response.bytes(
+        utf8.encode(jsonEncode({'success': true, 'data': data})),
+        200,
+      );
+    }, module: AppModuleType.cdcSection);
+    final card = find.byType(CdcGpsfRgcDecisionCard);
+    final settings = AppSettings.of(tester.element(card));
+    expect(find.text(row['decision']), findsOneWidget);
+    settings.setLanguage(AppLanguage.khmer);
+    await tester.pumpAndSettle();
+    expect(find.text(htmlToPlainText(row['decisionKh'])), findsOneWidget);
+    expect(find.text(row['categoryInfo']['khName']), findsOneWidget);
+    expect(find.text(row['focalPersonKh']), findsOneWidget);
+    final open = find.descendant(of: card, matching: find.byType(FilledButton));
+    await tester.ensureVisible(open);
+    await tester.tap(open);
+    tester.view.physicalSize = const Size(390, 3500);
+    await tester.pumpAndSettle();
+    for (final language in [AppLanguage.khmer, AppLanguage.english]) {
+      settings.setLanguage(language);
+      await tester.pumpAndSettle();
+      final suffix = language == AppLanguage.khmer ? 'Kh' : '';
+      final content = tester
+          .widgetList<EditorContent>(find.byType(EditorContent))
+          .map((widget) => widget.data);
+      expect(content, contains(row['decision$suffix']));
+      expect(content, contains(row['verificationSource$suffix']));
+    }
+  });
 
   for (final module in [
     AppModuleType.cdcSecretariat,

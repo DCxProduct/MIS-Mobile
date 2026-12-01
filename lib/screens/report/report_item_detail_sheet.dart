@@ -248,6 +248,7 @@ class _ReportItemDetailSheetState extends State<_ReportItemDetailSheet> {
               'name': widget.requestDocumentName,
             },
           'rgcDecision': _rich(data['decision']),
+          'rgcDecisionKh': data['decisionKh'],
           // Progress belongs to the selected report, never progressReports.last
           // from the master decision (which can belong to another semester).
           for (final field in const [
@@ -263,6 +264,10 @@ class _ReportItemDetailSheetState extends State<_ReportItemDetailSheet> {
                 update['sourceOfVerification'] ??
                 data['verificationSource'],
           ),
+          'sourceOfVerificationKh':
+              data['sourceOfVerificationKh'] ??
+              update['sourceOfVerificationKh'] ??
+              data['verificationSourceKh'],
           'verificationLink': _text(
             data['linkToVerificationSource'] ??
                 update['linkToVerificationSource'] ??

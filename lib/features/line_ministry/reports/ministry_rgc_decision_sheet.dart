@@ -152,11 +152,10 @@ class _DecisionPanel extends StatelessWidget {
         : decision.statusCode;
     final statusColor = StatusColors.workflow(context, statusCode);
     final legacyIssue = detail.issues.firstOrNull;
-    final content = detail.decisionContent.isNotEmpty
-        ? detail.decisionContent
-        : legacyIssue?.richText['rgcDecision'] ??
-              legacyIssue?.rgcDecision ??
-              '';
+    final decisionText = decision.decisionFor(l10n.language);
+    final content = decisionText.isNotEmpty
+        ? decisionText
+        : legacyIssue?.richTextFor('rgcDecision', l10n.language) ?? '';
     final link = detail.verificationLink.isNotEmpty
         ? detail.verificationLink
         : legacyIssue?.verificationLink ?? '';
@@ -232,7 +231,7 @@ class _DecisionPanel extends StatelessWidget {
                   metadata(
                     Icons.label_outline,
                     'categories',
-                    value(l10n.category(decision.category)),
+                    value(l10n.category(decision.categoryFor(l10n.language))),
                   ),
                   metadata(
                     Icons.toggle_on_outlined,
@@ -269,7 +268,7 @@ class _DecisionPanel extends StatelessWidget {
                   metadata(
                     Icons.person_outline,
                     'focalPersonHE',
-                    value(decision.focalPerson),
+                    value(decision.focalPersonFor(l10n.language)),
                   ),
                 ])
                   SizedBox(
@@ -307,7 +306,7 @@ class _DecisionPanel extends StatelessWidget {
         ),
         MinistryRgcSection(
           label: l10n.text('sourceOfVerification'),
-          child: rich(detail.verificationSource),
+          child: rich(decision.verificationSourceFor(l10n.language)),
         ),
         MinistryRgcSection(
           label: l10n.text('linkToVerificationSource'),

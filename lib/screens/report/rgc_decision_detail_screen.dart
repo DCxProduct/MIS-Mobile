@@ -151,7 +151,7 @@ class CdcGpsfRgcDecisionDetail extends StatelessWidget {
                   ),
                   _DetailMetadataField(
                     label: l10n.text('categories'),
-                    value: l10n.category(decision.category),
+                    value: l10n.category(decision.categoryFor(l10n.language)),
                   ),
                   _DetailMetadataField(
                     label: l10n.text('status'),
@@ -176,7 +176,7 @@ class CdcGpsfRgcDecisionDetail extends StatelessWidget {
                     ),
                   _DetailMetadataField(
                     label: l10n.text('focalPersonHE'),
-                    value: decision.focalPerson,
+                    value: decision.focalPersonFor(l10n.language),
                   ),
                 ])
                   SizedBox(width: columnWidth, child: field),
@@ -227,12 +227,16 @@ class CdcGpsfRgcDecisionDetail extends StatelessWidget {
             ],
           ),
         ),
-        _section(context, 'rgcDecision', _content(detail.decisionContent)),
+        _section(
+          context,
+          'rgcDecision',
+          _content(decision.decisionFor(l10n.language)),
+        ),
         _section(context, 'indicators', _content(detail.indicatorName)),
         _section(
           context,
           'sourceOfVerification',
-          _content(detail.verificationSource),
+          _content(decision.verificationSourceFor(l10n.language)),
         ),
         _section(
           context,
@@ -286,6 +290,15 @@ class RgcDecisionProgressReportsState
     if (reports.isEmpty) return Text(l10n.text('noProgressReports'));
     final update = reports[_selected];
     final report = update.report;
+    String reportText(String field, String fallback) =>
+        report.localizedText(field, l10n.language, fallback: fallback);
+    final reference = reportText('referenceName', report.referenceName);
+    final decisionText = reportText('rgcDecision', report.rgcDecision);
+    final nextStep = reportText('nextStep', report.nextStep);
+    final verification = reportText(
+      'sourceOfVerification',
+      report.sourceOfVerification,
+    );
     final ministry =
         AppSettings.of(context).moduleType == AppModuleType.lineMinistry;
     Widget reportContent(String value) => _content(
@@ -327,8 +340,15 @@ class RgcDecisionProgressReportsState
               .trim(),
         );
       }
-      if (item.title.isNotEmpty) {
-        return item.hasGeneratedTitle ? l10n.number(item.title) : item.title;
+      final authoredTitle = item.localizedText(
+        'title',
+        l10n.language,
+        fallback: item.title,
+      );
+      if (authoredTitle.isNotEmpty) {
+        return item.hasGeneratedTitle
+            ? l10n.number(authoredTitle)
+            : authoredTitle;
       }
       return '${l10n.text('report')} ${l10n.number(index + 1)}';
     }
@@ -380,9 +400,9 @@ class RgcDecisionProgressReportsState
           context,
           'rgcReportReferenceName',
           _content(
-            report.referenceName.trim().isEmpty
+            reference.trim().isEmpty
                 ? l10n.text('rgcReportNoReference')
-                : report.richText['referenceName'] ?? report.referenceName,
+                : reference,
           ),
         ),
         if (report.attachmentPaths.isNotEmpty || ministry) ...[
@@ -456,50 +476,41 @@ class RgcDecisionProgressReportsState
         _section(
           context,
           'progressSolution',
-          reportContent(report.richText['description'] ?? report.description),
+          reportContent(reportText('description', report.description)),
         ),
         _section(
           context,
           'rgcReportSolutionIndicators',
-          reportContent(report.richText['indicators'] ?? report.indicators),
+          reportContent(reportText('indicators', report.indicators)),
         ),
         _section(
           context,
           'rgcReportChallenges',
           reportContent(
-            report.richText['implementationChallenges'] ??
-                report.implementationChallenges,
+            reportText(
+              'implementationChallenges',
+              report.implementationChallenges,
+            ),
           ),
         ),
         _section(
           context,
           'requests',
-          reportContent(report.richText['requests'] ?? report.requests),
+          reportContent(reportText('requests', report.requests)),
         ),
         _section(
           context,
           'rgcDecision',
           _content(
-            report.rgcDecision.isEmpty
-                ? widget.detail.decisionContent
-                : report.richText['rgcDecision'] ?? report.rgcDecision,
+            decisionText.isEmpty
+                ? widget.detail.decision.decisionFor(l10n.language)
+                : decisionText,
           ),
         ),
-        if (report.nextStep.isNotEmpty)
-          _section(
-            context,
-            'nextStep',
-            _content(report.richText['nextStep'] ?? report.nextStep),
-          ),
-        if (!ministry && report.sourceOfVerification.isNotEmpty)
-          _section(
-            context,
-            'sourceOfVerification',
-            _content(
-              report.richText['sourceOfVerification'] ??
-                  report.sourceOfVerification,
-            ),
-          ),
+        if (nextStep.isNotEmpty)
+          _section(context, 'nextStep', _content(nextStep)),
+        if (!ministry && verification.isNotEmpty)
+          _section(context, 'sourceOfVerification', _content(verification)),
         if (!ministry && report.verificationLink.isNotEmpty)
           _section(
             context,

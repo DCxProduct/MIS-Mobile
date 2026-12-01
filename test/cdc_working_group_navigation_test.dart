@@ -139,7 +139,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(const ValueKey('bottom-nav-0')),
-          matching: find.text(code == 'km' ? 'ក្រុមការងារ' : 'Working Group'),
+          matching: find.text(code == 'km' ? 'ក្រុមការងារ' : 'WG'),
         ),
         findsOneWidget,
       );
@@ -230,6 +230,19 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('bottom-nav-1')));
       await tester.pumpAndSettle();
       expect(tester.widget<AppBottomNavBar>(nav).selectedIndex, 1);
+      final headerTitle = find
+          .descendant(
+            of: find.byType(CdcPlenaryScreen),
+            matching: find.text(labels['plenary_dashboard.title']!),
+          )
+          .first;
+      final tabBar = find
+          .ancestor(
+            of: find.byKey(const ValueKey('cdc-plenary-tabs')),
+            matching: find.byType(Container),
+          )
+          .first;
+      expect(tester.getTopLeft(tabBar).dx, tester.getTopLeft(headerTitle).dx);
       expect(
         find.descendant(
           of: find.byKey(const ValueKey('cdc-plenary-tabs')),

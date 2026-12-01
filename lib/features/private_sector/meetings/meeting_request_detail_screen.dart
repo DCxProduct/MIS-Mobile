@@ -2,6 +2,7 @@ import 'package:gpsf_app/core/widgets/pdf_icon.dart';
 import 'package:gpsf_app/core/status_colors.dart';
 import '../../shared/issues/widgets/issue_agency_logo.dart';
 import '../../../core/widgets/editor_content.dart';
+import '../../../core/text/html_text.dart';
 import '../../shared/meetings/data/meeting_request.dart';
 import '../../shared/issues/data/working_group_issue.dart';
 import '../../shared/issues/widgets/issue_display.dart';
@@ -39,6 +40,7 @@ class _MeetingRequestDetailScreenState
   );
 
   Widget _buildContent(BuildContext context) {
+    final language = AppLocalizations.of(context).language;
     final colors = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final background = isDark ? AppColors.darkBackground : Colors.white;
@@ -82,7 +84,7 @@ class _MeetingRequestDetailScreenState
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
                 children: [
                   Text(
-                    widget.title,
+                    widget.request?.displayTitle(language) ?? widget.title,
                     style: TextStyle(
                       color: colors.onSurface,
                       fontSize: 15,
@@ -123,7 +125,9 @@ class _MeetingRequestDetailScreenState
                   const SizedBox(height: 16),
                   switch (_selectedTab) {
                     0 => _DescriptionsView(
-                      description: widget.request?.descriptionHtml,
+                      description: widget.request?.displayDescriptionHtml(
+                        language,
+                      ),
                     ),
                     _ => _AllIssuesView(issues: widget.request?.issues),
                   },
@@ -143,6 +147,9 @@ class _PrivateSectorInfoGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final agencies =
+        request?.displayAgencies(AppLocalizations.of(context).language) ??
+        'MAFF';
     return Column(
       children: [
         Row(
@@ -196,11 +203,7 @@ class _PrivateSectorInfoGrid extends StatelessWidget {
                       const SizedBox(width: 6),
                       Flexible(
                         child: Text(
-                          request == null
-                              ? 'MAFF'
-                              : (request!.agencies.isEmpty
-                                    ? '—'
-                                    : request!.agencies),
+                          agencies.isEmpty ? '—' : agencies,
                           style: TextStyle(
                             color: Theme.of(context).colorScheme.onSurface,
                             fontSize: 12,
@@ -471,8 +474,14 @@ class _AllIssuesView extends StatelessWidget {
         children: [
           for (final issue in issues!)
             _IssueCard(
-              title: issue.title,
-              category: issue.category,
+              title: issue.localizedText(
+                'title',
+                AppLocalizations.of(context).language,
+              ),
+              category: issue.localizedText(
+                'category',
+                AppLocalizations.of(context).language,
+              ),
               status: issueStatusLabel(context, issue),
               issue: issue,
             ),
@@ -589,8 +598,14 @@ class _IssueCard extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             Text(
-              issue?.description ??
-                  'The private sector stated that cultivation is largely dependent on the weather (rain), and the private sector also observed that the Ministry of Water Resources and...',
+              issue == null
+                  ? 'The private sector stated that cultivation is largely dependent on the weather (rain), and the private sector also observed that the Ministry of Water Resources and...'
+                  : htmlToPlainText(
+                      issue!.localizedText(
+                        'description',
+                        AppLocalizations.of(context).language,
+                      ),
+                    ),
               maxLines: 3,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
@@ -624,6 +639,9 @@ void _showIssueDetailsSheet(
       page: page,
       child: Builder(
         builder: (context) {
+          final l10n = AppLocalizations.of(context);
+          final language = l10n.language;
+          final primaryAgency = issue?.displayAgencyByOrder(1, language) ?? '';
           final isDark = Theme.of(context).brightness == Brightness.dark;
           final background = isDark ? AppColors.darkCard : Colors.white;
 
@@ -665,7 +683,7 @@ void _showIssueDetailsSheet(
                   ),
                   const SizedBox(height: 18),
                   Text(
-                    title,
+                    issue?.localizedText('title', language) ?? title,
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.onSurface,
                       fontSize: 15,
@@ -694,8 +712,7 @@ void _showIssueDetailsSheet(
                             SizedBox(height: 4),
                             Row(
                               children: [
-                                if ((issue?.agencyNamesByOrder[1] ?? '')
-                                    .isNotEmpty) ...[
+                                if (primaryAgency.isNotEmpty) ...[
                                   IssueAgencyLogo(
                                     path: issue?.agencyLogosByOrder[1] ?? '',
                                     size: 22,
@@ -705,9 +722,7 @@ void _showIssueDetailsSheet(
                                 ],
                                 Expanded(
                                   child: Text(
-                                    (issue?.agencyNamesByOrder[1] ?? '').isEmpty
-                                        ? '—'
-                                        : issue!.agencyNamesByOrder[1]!,
+                                    primaryAgency.isEmpty ? '—' : primaryAgency,
                                     style: const TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
@@ -734,7 +749,7 @@ void _showIssueDetailsSheet(
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              '• ${AppLocalizations.of(context).status(status)}',
+                              '• ${issue == null ? l10n.status(status) : issueStatusLabel(context, issue)}',
                               style: TextStyle(
                                 color: StatusColors.workflow(
                                   context,
@@ -767,7 +782,10 @@ void _showIssueDetailsSheet(
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              AppLocalizations.of(context).category(category),
+                              l10n.category(
+                                issue?.localizedText('category', language) ??
+                                    category,
+                              ),
                               style: const TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
@@ -854,7 +872,11 @@ void _showIssueDetailsSheet(
                                 TextSpan(
                                   text: AppLocalizations.of(context)
                                       .workingGroup(
-                                        issue?.submittedBy ?? 'Sabada',
+                                        issue?.localizedText(
+                                              'submittedBy',
+                                              language,
+                                            ) ??
+                                            'Sabada',
                                       ),
                                   style: TextStyle(fontWeight: FontWeight.w700),
                                 ),
@@ -931,7 +953,8 @@ void _showIssueDetailsSheet(
                                       color: AppColors.mutedText,
                                     ),
                                   ),
-                                  if ((issue.agencyNamesByOrder[order] ?? '')
+                                  if (issue
+                                      .displayAgencyByOrder(order, language)
                                       .isNotEmpty) ...[
                                     IssueAgencyLogo(
                                       path:
@@ -942,10 +965,17 @@ void _showIssueDetailsSheet(
                                     const SizedBox(width: 6),
                                   ],
                                   Text(
-                                    (issue.agencyNamesByOrder[order] ?? '')
+                                    issue
+                                            .displayAgencyByOrder(
+                                              order,
+                                              language,
+                                            )
                                             .isEmpty
                                         ? '—'
-                                        : issue.agencyNamesByOrder[order]!,
+                                        : issue.displayAgencyByOrder(
+                                            order,
+                                            language,
+                                          ),
                                     style: const TextStyle(fontSize: 11),
                                   ),
                                 ],
@@ -963,7 +993,7 @@ void _showIssueDetailsSheet(
                   const SizedBox(height: 8),
                   if (issue != null)
                     EditorContent(
-                      issue.descriptionHtml ?? issue.description,
+                      issue.localizedText('description', language),
                       style: TextStyle(
                         color: AppColors.secondaryText(context),
                         fontSize: 12,
@@ -1005,7 +1035,7 @@ void _showIssueDetailsSheet(
                   const SizedBox(height: 8),
                   if (issue != null)
                     EditorContent(
-                      issue.recommendationHtml ?? issue.recommendation,
+                      issue.localizedText('recommendation', language),
                       style: TextStyle(
                         color: AppColors.secondaryText(context),
                         fontSize: 12,

@@ -92,7 +92,12 @@ void main() {
       final rows = [
         {'id': 101, 'title': 'Draft request', 'status': 'DRAFT'},
         {'id': 102, 'title': 'Drafted request', 'status': 'DRAFTED'},
-        {'id': 103, 'title': 'Submitted request', 'status': 'SUBMITTED'},
+        {
+          'id': 103,
+          'title': 'Submitted request',
+          'titleKh': 'សំណើដែលបានដាក់ស្នើ',
+          'status': 'SUBMITTED',
+        },
         {'id': 104, 'title': 'Under review request', 'status': 'UNDER_REVIEW'},
       ];
       final settings =
@@ -105,14 +110,16 @@ void main() {
                       request.url.queryParameters['page']!,
                     );
                     pages.add(page);
-                    return http.Response(
-                      jsonEncode({
-                        'success': true,
-                        'data': page == 1
-                            ? rows.take(2).toList()
-                            : rows.skip(2).toList(),
-                        'meta': {'totalPages': 2},
-                      }),
+                    return http.Response.bytes(
+                      utf8.encode(
+                        jsonEncode({
+                          'success': true,
+                          'data': page == 1
+                              ? rows.take(2).toList()
+                              : rows.skip(2).toList(),
+                          'meta': {'totalPages': 2},
+                        }),
+                      ),
                       200,
                     );
                   }),
@@ -137,6 +144,16 @@ void main() {
       expect(find.text('Drafted request'), drafts);
       expect(find.text('Submitted request'), findsOneWidget);
       expect(find.text('Under review request'), findsOneWidget);
+      if (role == AppModuleType.cdcSecretariat) {
+        settings.setLanguage(AppLanguage.khmer);
+        await tester.pumpAndSettle();
+        expect(find.text('សំណើដែលបានដាក់ស្នើ'), findsOneWidget);
+        expect(find.text('Submitted request'), findsNothing);
+        settings.setLanguage(AppLanguage.english);
+        await tester.pumpAndSettle();
+        expect(find.text('Submitted request'), findsOneWidget);
+        expect(pages, [1, 2]);
+      }
       expect(tester.takeException(), isNull);
     });
 
@@ -199,6 +216,88 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+  testWidgets('PSWG request and issue content follow language changes', (
+    tester,
+  ) async {
+    final payload = {
+      'success': true,
+      'data': [
+        {
+          'id': 16,
+          'title': 'Test Google Translate',
+          'titleKh': 'សាកល្បង Google បកប្រែ',
+          'description': '<p>Request description</p>',
+          'descriptionKh': '<p>ការពិពណ៌នាអំពីសំណើ</p>',
+          'status': 'SUBMITTED',
+          'issues': [
+            {
+              'id': 246,
+              'title': 'Issue title',
+              'titleKh': 'ចំណងជើងបញ្ហា',
+              'description': '<p>Issue description</p>',
+              'descriptionKh': '<p>ការពិពណ៌នាអំពីបញ្ហា</p>',
+              'recommendation': '<p>Recommendation text</p>',
+              'recommendationKh': '<p>អនុសាសន៍សម្រាប់ដោះស្រាយ</p>',
+            },
+          ],
+        },
+      ],
+    };
+    var calls = 0;
+    final settings =
+        AppSettingsController(
+            authRepository: AuthRepository(
+              ApiClient(
+                client: MockClient((request) async {
+                  expect(request.url.path, '/api/v1/meeting-requests');
+                  calls++;
+                  return http.Response.bytes(
+                    utf8.encode(jsonEncode(payload)),
+                    200,
+                  );
+                }),
+              ),
+            ),
+          )
+          ..setModuleType(AppModuleType.privateSector)
+          ..setLanguage(AppLanguage.english);
+    addTearDown(settings.dispose);
+    await tester.pumpWidget(
+      AppSettings(
+        controller: settings,
+        child: const MaterialApp(home: Scaffold(body: MeetingScreen())),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Test Google Translate'), findsOneWidget);
+    settings.setLanguage(AppLanguage.khmer);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('សាកល្បង Google បកប្រែ'));
+    await tester.pumpAndSettle();
+    expect(find.text('ការពិពណ៌នាអំពីសំណើ'), findsOneWidget);
+    settings.setLanguage(AppLanguage.english);
+    await tester.pumpAndSettle();
+    expect(find.text('Test Google Translate'), findsOneWidget);
+    expect(find.text('Request description'), findsOneWidget);
+    await tester.tap(find.text('All Issues'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Issue title'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Recommendation text', findRichText: true),
+      findsOneWidget,
+    );
+    settings.setLanguage(AppLanguage.khmer);
+    await tester.pumpAndSettle();
+    expect(find.text('ចំណងជើងបញ្ហា'), findsWidgets);
+    expect(
+      find.text('អនុសាសន៍សម្រាប់ដោះស្រាយ', findRichText: true),
+      findsOneWidget,
+    );
+    expect(find.text('Issue title'), findsNothing);
+    expect(calls, 1);
+    expect(tester.takeException(), isNull);
+  });
   testWidgets('ministry request details follow language changes', (
     tester,
   ) async {

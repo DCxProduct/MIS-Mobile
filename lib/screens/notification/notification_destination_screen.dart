@@ -453,7 +453,7 @@ class _DecisionList extends StatelessWidget {
             child: ListTile(
               title: Text(decision.agencyName),
               subtitle: Text(
-                '${AppLocalizations.of(context).category(decision.category)}\n${AppLocalizations.of(context).status(decision.status)}',
+                '${AppLocalizations.of(context).category(decision.categoryFor(AppLocalizations.of(context).language))}\n${AppLocalizations.of(context).status(decision.status)}',
               ),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => Navigator.of(context).push<void>(

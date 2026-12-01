@@ -1,3 +1,4 @@
+import '../../../../core/text/api_localized_names.dart';
 import '../../../../core/text/document_metadata.dart';
 import '../../../../core/widgets/filters/filter_models.dart';
 import '../../../../core/text/html_text.dart';
@@ -8,22 +9,18 @@ class MeetingRequest {
   MeetingRequest(Map<String, dynamic> json)
     : id = _int(json['id']),
       title = _string(json['title']),
+      titleKh = _string(json['titleKh']),
       status = _string(json['status']),
       description = htmlToPlainText(_string(json['description'])),
       descriptionHtml = _string(json['description']),
+      descriptionKh = _string(json['descriptionKh']),
       meetingDate = _date(json['meetingDate']),
       submittedAt = _date(json['submittedAt']),
       submittedBy = _string(_object(json['user'])['name']),
       receivedBy = _personName(json['receivedBy']),
       agencyLogo = _agencyLogo(json),
-      groupKhmer = (_object(json['user'])['stakeholders'] as List? ?? [])
-          .map((entry) {
-            final stakeholder = _object(_object(entry)['stakeholder']);
-            final khmer = _string(stakeholder['khName']).trim();
-            return khmer.isNotEmpty ? khmer : _string(stakeholder['name']);
-          })
-          .where((name) => name.isNotEmpty)
-          .join(', '),
+      groupKhmer = _khmerNames(_object(json['user'])['stakeholders']),
+      _agenciesKhmer = _khmerNames(json['governmentAgencies']),
       groupNames = (_object(json['user'])['stakeholders'] as List? ?? [])
           .map((entry) => _string(_object(entry)['stakeholder']?['name']))
           .where((name) => name.isNotEmpty)
@@ -67,12 +64,19 @@ class MeetingRequest {
       );
 
   final List<String> groupNames, agencyNames;
-  final String groupKhmer;
+  final String titleKh, descriptionKh, groupKhmer, _agenciesKhmer;
+
+  String displayTitle(AppLanguage language) =>
+      apiLocalizedText(title, titleKh, language);
+
+  String displayDescriptionHtml(AppLanguage language) =>
+      apiLocalizedText(descriptionHtml, descriptionKh, language);
+
+  String displayAgencies(AppLanguage language) =>
+      apiLocalizedText(agencies, _agenciesKhmer, language);
 
   String displayGroup(AppLanguage language) =>
-      language == AppLanguage.khmer && groupKhmer.isNotEmpty
-      ? groupKhmer
-      : group;
+      apiLocalizedText(group, groupKhmer, language);
 
   Map<String, Iterable<String>> get filterValues => {
     'local.workingGroup': groupNames,
@@ -105,6 +109,18 @@ class MeetingRequest {
   static Map<String, dynamic> _object(Object? value) =>
       value is Map<String, dynamic> ? value : const <String, dynamic>{};
 
+  static String _khmerNames(Object? relations) {
+    if (relations is! List) return '';
+    return relations
+        .map((entry) {
+          final stakeholder = _object(_object(entry)['stakeholder']);
+          final khmer = _string(stakeholder['khName']).trim();
+          return khmer.isEmpty ? _string(stakeholder['name']) : khmer;
+        })
+        .where((name) => name.isNotEmpty)
+        .join(', ');
+  }
+
   static Map<String, dynamic>? _requestIssueStakeholder(Object? user) {
     final relations = _object(user)['stakeholders'];
     if (relations is! List) return null;
@@ -112,7 +128,9 @@ class MeetingRequest {
         .map((entry) => _string(_object(_object(entry)['stakeholder'])['name']))
         .where((name) => name.isNotEmpty)
         .toList();
-    return names.isEmpty ? null : {'name': names.join(', ')};
+    return names.isEmpty
+        ? null
+        : {'name': names.join(', '), 'khName': _khmerNames(relations)};
   }
 
   static int _int(Object? value) => value is int ? value : 0;

@@ -1,6 +1,7 @@
 import 'package:gpsf_app/core/widgets/pdf_icon.dart';
 import 'package:gpsf_app/core/status_colors.dart';
 import '../../../core/formatters/date_formatter.dart';
+import '../../../core/text/html_text.dart';
 import '../../../translations/app_language.dart';
 import 'package:flutter/material.dart';
 
@@ -338,7 +339,11 @@ class _DecisionIssueCard extends StatelessWidget {
                       icon: Icons.file_copy_outlined,
                       color: const Color(0xFFB437FF),
                       label: l10n.text('categories'),
-                      value: rgcValue(l10n.category(detail.decision.category)),
+                      value: rgcValue(
+                        l10n.category(
+                          detail.decision.categoryFor(l10n.language),
+                        ),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 6),
@@ -348,14 +353,20 @@ class _DecisionIssueCard extends StatelessWidget {
                       icon: Icons.person_outline,
                       color: AppColors.primaryText(context),
                       label: l10n.text('focalPerson'),
-                      value: rgcValue(detail.decision.focalPerson),
+                      value: rgcValue(
+                        detail.decision.focalPersonFor(l10n.language),
+                      ),
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 12),
               Text(
-                rgcValue(issue.rgcDecision),
+                rgcValue(
+                  htmlToPlainText(
+                    issue.richTextFor('rgcDecision', l10n.language),
+                  ),
+                ),
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(fontSize: 12, height: 1.35),
@@ -588,9 +599,9 @@ class _IssueDetailsState extends State<_CdcRgcDecisionIssuePanel> {
                 label: l10n.text('categories'),
                 value: rgcValue(
                   l10n.category(
-                    issue.category.isEmpty
-                        ? detail.decision.category
-                        : issue.category,
+                    issue.categoryFor(l10n.language).isEmpty
+                        ? detail.decision.categoryFor(l10n.language)
+                        : issue.categoryFor(l10n.language),
                   ),
                 ),
               ),
@@ -714,7 +725,13 @@ class _IssueDetailsState extends State<_CdcRgcDecisionIssuePanel> {
                     ),
                   )
                 : EditorContent(
-                    rgcValue(issue.richText[section.$1] ?? section.$2),
+                    rgcValue(
+                      issue.richTextFor(
+                        section.$1,
+                        l10n.language,
+                        fallback: section.$2,
+                      ),
+                    ),
                     style: const TextStyle(fontSize: 12, height: 1.35),
                   ),
           ),

@@ -201,9 +201,12 @@ class _ReportCard extends StatelessWidget {
             ),
             (
               l10n.text('categories'),
-              rgcValue(l10n.category(decision.category)),
+              rgcValue(l10n.category(decision.categoryFor(l10n.language))),
             ),
-            (l10n.text('focalPersonHE'), rgcValue(decision.focalPerson)),
+            (
+              l10n.text('focalPersonHE'),
+              rgcValue(decision.focalPersonFor(l10n.language)),
+            ),
           ]) ...[
             Row(
               children: [
